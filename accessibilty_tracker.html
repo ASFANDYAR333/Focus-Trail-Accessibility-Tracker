@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FocusTrail · Accessibility UI Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f4f6f3;--s:#fff;--s2:#e9efec;--ink:#13201d;--mute:#44554f;--line:#c5d1cc;--pri:#0a6b5c;--onpri:#fff;--err:#b42318;--warn:#8a5300;--ok:#0f6b3d;--focus:#5b21b6;--f:'Figtree','Segoe UI',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,Menlo,monospace}
+html[data-theme=dark]{--bg:#0c1513;--s:#142320;--s2:#1c2f2b;--ink:#e9f3f0;--mute:#a9c0b9;--line:#2c4540;--pri:#5eead4;--onpri:#06201b;--err:#ff8f86;--warn:#ffc266;--ok:#6ee7a0;--focus:#fbbf24}
+html[data-theme=sepia]{--bg:#f3ead6;--s:#fbf4e3;--s2:#eadfc4;--ink:#3b2f1c;--mute:#5e4f36;--line:#d3c298;--pri:#7a4a14;--onpri:#fff;--err:#9b2222;--warn:#7a4a00;--ok:#2e5e32;--focus:#6d28d9}
+html[data-theme=contrast]{--bg:#000;--s:#000;--s2:#111;--ink:#fff;--mute:#fff;--line:#fff;--pri:#ffeb3b;--onpri:#000;--err:#ff8a80;--warn:#ffd740;--ok:#69f0ae;--focus:#00e5ff}
+html[data-font=read]{--f:'Atkinson Hyperlegible','Segoe UI',system-ui,sans-serif}
+html[data-font=read] body{letter-spacing:.02em;word-spacing:.08em}
+html[data-motion=off] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--f)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.skip{position:absolute;left:12px;top:-60px;background:var(--pri);color:var(--onpri);padding:10px 16px;border-radius:8px;z-index:99;font-weight:700}.skip:focus{top:12px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px}
+header{background:var(--s);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 20px}
+.brand{display:flex;gap:12px;align-items:center}.brand svg{width:44px;height:44px}
+h1{margin:0;font-size:1.35rem;line-height:1.2;font-weight:800}.brand p{margin:0;color:var(--mute);font-size:.9rem}
+h2{font-size:1.15rem;margin:0 0 12px}
+button,select,input,textarea{font:inherit;color:inherit}
+.btn,button{background:var(--s);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:40px}
+.btn:hover,button:hover{border-color:var(--pri)}
+.btn.p{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+select,input[type=text]{background:var(--s);border:2px solid var(--line);border-radius:8px;padding:7px 10px;min-height:40px}
+#prefs{background:var(--s2);border-bottom:1px solid var(--line)}
+#prefs .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;padding:16px 20px}
+#prefs label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.9rem}
+#prefs label.c{flex-direction:row;align-items:center;gap:8px}
+#prefs input[type=checkbox]{width:20px;height:20px}
+[hidden]{display:none!important}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding-top:20px;padding-bottom:50px}
+.panel{background:var(--s);border:1px solid var(--line);border-radius:16px;padding:20px}
+.bar{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px}.bar label{display:flex;gap:8px;align-items:center;font-weight:600}.bar input{width:20px;height:20px}
+.wrapstage{position:relative}
+#stage{border-radius:12px;border:2px dashed var(--line);padding:18px;background:#fff;color:#1a2321;font:15px/1.5 'Segoe UI',Arial,sans-serif}
+#ov{position:absolute;inset:0;pointer-events:none}
+.b{position:absolute;min-width:22px;height:22px;border-radius:11px;background:#0a6b5c;color:#fff;font:700 12px/22px var(--m);text-align:center;padding:0 5px;transform:translate(-30%,-45%);box-shadow:0 0 0 2px #fff}.b.x{background:#b42318}
+#stage :focus-visible{outline:3px solid #5b21b6;outline-offset:2px}
+#stage.bad :focus,#stage.bad :focus-visible{outline:none}
+#stage h2{margin:12px 0 2px;font-size:1.4rem}#stage h3,#stage h4{margin:14px 0 6px;font-size:1rem}
+.sub{margin:0 0 6px}.sub.g{color:#46564f}.sub.b{color:#b8c2be}
+#stage input[type=text],#stage input[type=email]{display:block;width:100%;padding:9px 10px;margin:4px 0 10px;border:1.5px solid #8a9692;border-radius:6px;font:inherit}
+#stage label{font-weight:600}#stage fieldset{border:1.5px solid #c5d1cc;border-radius:8px;margin:0 0 10px}
+.grp{margin:0 0 10px}.grp label{margin-right:14px;font-weight:400}
+.tip{background:#fff6dc;border:1px solid #e3c36a;border-radius:8px;padding:8px 12px;margin:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.x1{cursor:pointer;font-size:14px;width:14px;height:14px;line-height:14px;text-align:center}
+.dismiss{min-height:44px;padding:6px 12px}
+.row{display:flex;gap:14px;align-items:center;margin:8px 0}
+.ic{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;background:#e9efec;border:1.5px solid #8a9692}.ic svg{width:20px;height:20px}
+.stage-bad .ic{width:20px;height:20px}
+#stage.bad .ic{width:20px;height:20px;min-height:0}
+#stage a{color:#0a5a8c}#stage.bad a{color:#0a5a8c}
+.go,.fake{display:inline-block;background:#0a6b5c;color:#fff;border:0;border-radius:8px;padding:11px 20px;font:700 1rem 'Segoe UI',Arial,sans-serif;cursor:pointer}
+.fake{background:#7fb3a9}
+#msg{margin-top:10px;font-weight:600}#msg.e{color:#b42318}#msg.o{color:#0f6b3d}
+.flash{animation:fl 1.8s}@keyframes fl{0%,60%{box-shadow:0 0 0 5px #ffb300,0 0 0 8px #000}100%{box-shadow:none}}
+[role=tablist]{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;border-bottom:2px solid var(--line);padding-bottom:10px}
+[role=tab]{border-radius:99px;min-height:40px}[role=tab][aria-selected=true]{background:var(--pri);color:var(--onpri);border-color:var(--pri)}
+.score{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.big{font:800 3.4rem/1 var(--f)}.big small{font-size:1rem;color:var(--mute);font-weight:600}
+.meter{height:12px;border-radius:7px;background:var(--s2);overflow:hidden;width:180px}.meter i{display:block;height:100%;background:var(--pri)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pill{border:2px solid var(--line);border-radius:99px;padding:2px 12px;font-weight:600;font-size:.9rem}
+ul.is,ol.tr,ol.lg{padding:0;margin:0;list-style:none}
+.is li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--s2)}
+.sev{display:inline-block;font:700 .75rem var(--m);padding:1px 8px;border-radius:6px;border:2px solid currentColor;margin-right:6px}.sev.e{color:var(--err)}.sev.w{color:var(--warn)}
+.is small{color:var(--mute);font-family:var(--m)}.is .btn{min-height:32px;padding:3px 10px;margin-top:6px;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+.stats div{background:var(--s2);border-radius:10px;padding:8px 12px}.stats b{display:block;font-size:1.5rem;line-height:1.2}.stats span{color:var(--mute);font-size:.82rem}
+h3.k{font:600 .78rem var(--m);text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:16px 0 8px}
+.tr li,.lg li{font:.85rem/1.5 var(--m);padding:4px 0;border-bottom:1px solid var(--line)}.tr li.w{color:var(--warn);font-weight:600}.lg{max-height:170px;overflow:auto}
+.cp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cp label{display:block;font-weight:600}.cp input[type=color]{width:100%;height:44px;padding:2px;border:2px solid var(--line);border-radius:8px;background:var(--s)}
+#cprev{border-radius:12px;padding:18px;margin:14px 0;border:1px solid var(--line)}
+.ok{color:var(--ok)}.no{color:var(--err)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}.toast.on{opacity:1}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<filter id="cv-protanopia"><feColorMatrix type="matrix" values="0.152 1.053 -0.205 0 0  0.115 0.786 0.099 0 0  -0.004 -0.048 1.052 0 0  0 0 0 1 0"/></filter>
+<filter id="cv-deuteranopia"><feColorMatrix type="matrix" values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter>
+<filter id="cv-tritanopia"><feColorMatrix type="matrix" values="1.256 -0.077 -0.179 0 0  -0.078 0.931 0.148 0 0  0.005 0.691 0.304 0 0  0 0 0 1 0"/></filter>
+<filter id="cv-achromatopsia"><feColorMatrix type="matrix" values="0.213 0.715 0.072 0 0  0.213 0.715 0.072 0 0  0.213 0.715 0.072 0 0  0 0 0 1 0"/></filter></defs></svg>
+<header><div class="wrap">
+ <div class="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="12" fill="var(--pri)"/><circle cx="13" cy="14" r="4" fill="var(--onpri)"/><circle cx="22" cy="24" r="4" fill="var(--onpri)"/><circle cx="31" cy="32" r="4" fill="var(--onpri)"/><path d="M13 14L22 24L31 32" stroke="var(--onpri)" stroke-width="2" fill="none" stroke-dasharray="3 3"/></svg>
+ <div><h1>FocusTrail</h1><p>Accessibility UI Tracker</p></div></div>
+ <button class="btn" id="prefBtn" aria-expanded="false" aria-controls="prefs">Display preferences</button>
+</div></header>
+<section id="prefs" aria-label="Display preferences" hidden><div class="wrap">
+ <label>Theme<select id="pTheme"><option value="system">Match my system</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option><option value="contrast">High contrast</option></select></label>
+ <label>Text size: <output id="oSize">100%</output><input type="range" id="pSize" min="85" max="150" step="5" value="100"></label>
+ <label>Line spacing: <output id="oLh">1.6</output><input type="range" id="pLh" min="1.4" max="2.2" step="0.1" value="1.6"></label>
+ <label>Colour-vision simulation (page under test)<select id="pCv"><option value="none">None</option><option value="protanopia">Protanopia (no red)</option><option value="deuteranopia">Deuteranopia (no green)</option><option value="tritanopia">Tritanopia (no blue)</option><option value="achromatopsia">Greyscale</option></select></label>
+ <label class="c"><input type="checkbox" id="pRead"> Readable font</label>
+ <label class="c"><input type="checkbox" id="pMotion"> Reduce motion</label>
+</div></section>
+
+<main id="main" class="wrap" tabindex="-1">
+ <section class="panel" aria-labelledby="hs">
+  <h2 id="hs">Page under test</h2>
+  <div class="bar">
+   <label><input type="checkbox" id="prob" checked> Show common accessibility problems</label>
+   <label><input type="checkbox" id="ord" checked> Show tab order</label>
+  </div>
+  <div class="wrapstage"><div id="stage" tabindex="-1"></div><div id="ov" aria-hidden="true"></div></div>
+  <p style="color:var(--mute);font-size:.9rem">Try it with only your keyboard: press Tab, Shift+Tab, Enter and Space. Then switch the problems off and compare.</p>
+ </section>
+
+ <section class="panel" aria-labelledby="hd">
+  <h2 id="hd">Dashboard</h2>
+  <div role="tablist" aria-label="Dashboard views" id="tabs">
+   <button role="tab" id="t0" aria-selected="true" aria-controls="p0">Audit</button>
+   <button role="tab" id="t1" aria-selected="false" aria-controls="p1" tabindex="-1">Live tracker</button>
+   <button role="tab" id="t2" aria-selected="false" aria-controls="p2" tabindex="-1">Contrast</button>
+   <button role="tab" id="t3" aria-selected="false" aria-controls="p3" tabindex="-1">Report</button>
+  </div>
+  <div role="tabpanel" id="p0" aria-labelledby="t0">
+   <div class="score"><div class="big" id="sc" aria-live="polite">0<small>/100</small></div><div><div class="meter"><i id="scb" style="width:0"></i></div><div id="scl" style="font-weight:600;margin-top:4px"></div></div>
+    <svg id="spark" width="140" height="44" role="img" aria-label="Score history"></svg></div>
+   <div class="pills" id="pills"></div>
+   <div style="margin-bottom:12px"><button class="btn p" id="run">Run audit again</button></div>
+   <ul class="is" id="iss"></ul>
+  </div>
+  <div role="tabpanel" id="p1" aria-labelledby="t1" hidden>
+   <div class="stats" id="stats"></div>
+   <h3 class="k">Focus trail (order you visited)</h3><ol class="tr" id="trail"></ol>
+   <h3 class="k">Event log</h3><ol class="lg" id="log"></ol>
+  </div>
+  <div role="tabpanel" id="p2" aria-labelledby="t2" hidden>
+   <div class="cp"><div><label for="ca">Text colour</label><input type="color" id="ca" value="#767676"><input type="text" id="ha" value="#767676" aria-label="Text colour hex"></div>
+   <div><label for="cb">Background colour</label><input type="color" id="cb" value="#ffffff"><input type="text" id="hb" value="#ffffff" aria-label="Background colour hex"></div></div>
+   <div id="cprev"><b style="font-size:1.6rem">Large text 24px</b><p style="margin:6px 0 0">Normal text: the quick brown fox jumps over the lazy dog.</p></div>
+   <div class="stats" style="grid-template-columns:repeat(2,1fr)"><div><b id="cr">0</b><span>contrast ratio</span></div><div id="cres" aria-live="polite"></div></div>
+  </div>
+  <div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+   <p>Download everything FocusTrail has recorded in this session: audit issues, score history, keyboard and mouse use, focus trail and your display preferences.</p>
+   <div class="pills"><button class="btn p" id="exp">Download JSON report</button><button class="btn" id="cpy">Copy summary</button><button class="btn" id="rst">Reset tracking session</button></div>
+  </div>
+ </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(()=>{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const stage=$('#stage'),ov=$('#ov'),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const FOC='a[href],button,input:not([type=hidden]):not(:disabled),select,textarea,[tabindex]';
+let bad=true,issues=[],hist=[],T;
+const fresh=()=>({kb:0,ms:0,tabs:0,back:0,noRing:0,trail:[],log:[],t0:0,done:0,errs:0,silent:0,last:'',shift:false,prev:-1});
+T=fresh();
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>t.classList.remove('on'),2000)};
+const sec=()=>T.t0?((Date.now()-T.t0)/1e3).toFixed(1):'0.0';
+const lg=m=>{T.log.unshift(sec()+'s  '+m);T.log=T.log.slice(0,80)};
+
+/* ---------- page under test ---------- */
+const SVG="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120'><rect width='400' height='120' fill='#cfe8e1'/><rect x='30' y='25' width='60' height='80' fill='#0a6b5c'/><rect x='100' y='40' width='50' height='65' fill='#e0a458'/><rect x='160' y='20' width='70' height='85' fill='#2b4a6f'/><circle cx='320' cy='55' r='28' fill='#fff7d6'/></svg>";
+
+function render(){
+ const b=bad;stage.className=b?'bad':'';
+ stage.innerHTML=`<img src="data:image/svg+xml,${encodeURIComponent(SVG)}" ${b?'':'alt="Illustration of bookshelves and a reading lamp"'} style="width:100%;height:96px;object-fit:cover;border-radius:10px;display:block">
+ <h2>Join Riverside Library</h2><p class="sub ${b?'b':'g'}">Free membership for residents. Borrow up to 20 items.</p>
+ ${b?'<div class="tip"><span>Tip: bring a photo ID.</span><span class="x1" onclick="this.parentNode.remove()">×</span></div>':'<div class="tip"><span>Tip: bring a photo ID.</span><button type="button" class="dismiss" data-dis>Dismiss tip</button></div>'}
+ <${b?'h4':'h3'}>Your details</${b?'h4':'h3'}>
+ <form id="f" novalidate>
+ ${b?'<input type="text" name="name" placeholder="Full name" tabindex="3"><input type="email" name="email" placeholder="Email address" tabindex="1">':'<label for="n">Full name</label><input type="text" id="n" name="name" autocomplete="name" required><label for="e">Email address</label><input type="email" id="e" name="email" autocomplete="email" required>'}
+ ${b?'<div class="grp"><b>Plan</b><br><label><input type="radio" name="p"> Standard</label><label><input type="radio" name="p"> Student</label></div>':'<fieldset class="grp"><legend>Membership plan</legend><label><input type="radio" name="p"> Standard</label><label><input type="radio" name="p"> Student</label></fieldset>'}
+ ${b?'<div class="grp"><input type="checkbox" name="nl"> Send me library news</div>':'<div class="grp"><label><input type="checkbox" name="nl"> Send me library news</label></div>'}
+ <div class="row"><button type="button" class="ic" ${b?'':'aria-label="Help with membership plans"'}><svg viewBox="0 0 20 20" fill="none" stroke="#13201d" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path d="M8 8a2 2 0 1 1 3 1.7c-.7.4-1 .8-1 1.6M10 14.5v.1"/></svg></button>
+ <a href="#rules">${b?'Click here':'Read the borrowing rules'}</a></div>
+ ${b?'<div class="fake" onclick="document.getElementById(\'f\').requestSubmit()">Submit application</div>':'<button class="go" type="submit">Submit application</button>'}
+ <div id="msg" ${b?'':'role="alert"'}></div></form>`;
+ audit();draw();
+}
+function tabOrder(){const dom=$$(FOC,stage).filter(e=>e.tabIndex>=0&&e.offsetParent!==null);
+ const pos=dom.filter(e=>e.tabIndex>0).sort((a,c)=>a.tabIndex-c.tabIndex||dom.indexOf(a)-dom.indexOf(c));return{dom,ord:[...pos,...dom.filter(e=>e.tabIndex===0)]}}
+function draw(){
+ ov.innerHTML='';if(!$('#ord').checked)return;
+ const sr=ov.getBoundingClientRect();
+ tabOrder().ord.forEach((el,i)=>{const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='b'+(el.tabIndex>0?' x':'');s.textContent=i+1;s.style.left=(r.left-sr.left)+'px';s.style.top=(r.top-sr.top)+'px';ov.appendChild(s)});
+}
+
+/* ---------- audit engine ---------- */
+function nm(el){
+ const al=el.getAttribute('aria-label');if(al&&al.trim())return al.trim();
+ const lb=el.getAttribute('aria-labelledby');if(lb){const t=lb.split(/\s+/).map(i=>(document.getElementById(i)||{}).textContent||'').join(' ').trim();if(t)return t}
+ if(el.labels&&el.labels.length){const t=[...el.labels].map(l=>l.textContent).join(' ').trim();if(t)return t}
+ return el.textContent.trim()||el.getAttribute('title')||'';
+}
+const rgba=s=>{const m=s.match(/[\d.]+/g).map(Number);if(m.length<4)m.push(1);return m};
+const L=c=>{const f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+const ratio=(a,b)=>{const x=L(a),y=L(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const fl2=n=>Math.floor(n*100)/100;
+function bgOf(el){const ly=[];for(let e=el;e&&e!==document.documentElement;e=e.parentElement){const c=rgba(getComputedStyle(e).backgroundColor);if(c[3]>0){ly.push(c);if(c[3]>=.99)break}}
+ let base=[255,255,255];ly.reverse().forEach(c=>{base=base.map((v,i)=>c[i]*c[3]+v*(1-c[3]))});return base}
+function audit(manual){
+ const I=[],add=(sev,rule,msg,el,w)=>I.push({sev,rule,msg,el,w});
+ $$('img',stage).forEach(i=>{if(!i.hasAttribute('alt'))add('error','Image alt text','Image has no alt attribute, so screen readers skip or read the file name.',i,'1.1.1')});
+ $$('input:not([type=hidden]):not([type=submit]),select,textarea',stage).forEach(c=>{
+  if(!nm(c))add('error','Form label',c.placeholder?'Field uses a placeholder as its only label. It disappears when typing.':'Form control has no accessible name.',c,'3.3.2');
+  if((c.type==='text'||c.type==='email')&&!c.autocomplete&&/name|email/.test(c.name))add('warn','Autocomplete','Personal-data field has no autocomplete attribute.',c,'1.3.5')});
+ $$('button,a[href]',stage).forEach(b=>{const n=nm(b);
+  if(!n)add('error','Control name','Button or link has no accessible name (icon only).',b,'4.1.2');
+  else if(/^(click here|here|read more|more)$/i.test(n))add('warn','Link purpose','Link text "'+n+'" does not say where it goes.',b,'2.4.4')});
+ $$('[onclick]',stage).forEach(e=>{if(!/^(A|BUTTON|INPUT)$/.test(e.tagName)&&e.tabIndex<0)add('error','Keyboard access','Clickable element cannot be reached or used with a keyboard.',e,'2.1.1')});
+ $$('[tabindex]',stage).forEach(e=>{if(e.tabIndex>0)add('warn','Tab order','Positive tabindex ('+e.tabIndex+') overrides the natural order.',e,'2.4.3')});
+ const rd=$$('input[type=radio]',stage);if(rd.length&&!rd[0].closest('fieldset,[role=group],[role=radiogroup]'))add('warn','Grouping','Radio buttons are not grouped with a legend.',rd[0],'1.3.1');
+ let pv=0;$$('h1,h2,h3,h4,h5,h6',stage).forEach(h=>{const l=+h.tagName[1];if(pv&&l-pv>1)add('warn','Heading order','Heading jumps from h'+pv+' to h'+l+'.',h,'1.3.1');pv=l});
+ $$('button,[onclick],[role=button]',stage).forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.width<24||r.height<24))add('warn','Target size','Target is '+Math.round(r.width)+'×'+Math.round(r.height)+' px. Minimum is 24×24.',e,'2.5.8')});
+ $$('*',stage).filter(e=>[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&e.offsetParent!==null).forEach(e=>{
+  const cs=getComputedStyle(e),fg=rgba(cs.color),bg=bgOf(e),a=fg[3],f=fg.slice(0,3).map((v,i)=>v*a+bg[i]*(1-a)),r=ratio(f,bg),px=parseFloat(cs.fontSize),lg=px>=24||(px>=18.66&&+cs.fontWeight>=700),th=lg?3:4.5;
+  if(r<th)add('error','Colour contrast','Contrast is '+fl2(r)+':1 but needs '+th+':1.',e,'1.4.3')});
+ I.sort((a,b)=>(a.sev==='error'?0:1)-(b.sev==='error'?0:1));issues=I;
+ const ne=I.filter(i=>i.sev==='error').length,nw=I.length-ne,score=Math.max(0,100-ne*10-nw*4);
+ hist.push({t:new Date().toISOString(),score,errors:ne,warnings:nw,problemsOn:bad});hist=hist.slice(-20);
+ showAudit(score,ne,nw);if(manual)toast('Audit complete: '+score+'/100');
+}
+function showAudit(score,ne,nw){
+ $('#sc').innerHTML=score+'<small>/100</small>';$('#scb').style.width=score+'%';
+ $('#scl').textContent=score>=90?'Good: few or no issues':score>=60?'Needs work':'Poor: many barriers';
+ $('#pills').innerHTML=`<span class="pill">${ne} errors</span><span class="pill">${nw} warnings</span><span class="pill">${tabOrder().ord.length} tab stops</span>`;
+ const pts=hist.map((h,i)=>(i*(130/Math.max(1,hist.length-1))+5)+','+(40-h.score*.36)).join(' ');
+ $('#spark').innerHTML=`<polyline points="${pts}" fill="none" stroke="var(--pri)" stroke-width="3"/>`;
+ $('#iss').innerHTML=issues.length?issues.map((i,k)=>`<li><span class="sev ${i.sev==='error'?'e':'w'}">${i.sev==='error'?'ERROR':'WARNING'}</span><b>${i.rule}</b> <small>WCAG ${i.w}</small><br>${esc(i.msg)}<br><button class="btn" data-show="${k}">Show on page</button></li>`).join(''):'<li>No issues found. Remember automated checks cannot replace testing with real assistive technology.</li>';
+}
+
+/* ---------- live tracking ---------- */
+const lab=e=>esc(nm(e)||e.getAttribute('placeholder')||'('+e.tagName.toLowerCase()+' with no name)');
+stage.addEventListener('keydown',e=>{if(!T.t0)T.t0=Date.now();T.kb++;T.last='key';if(e.key==='Tab'){T.tabs++;T.shift=e.shiftKey}live()});
+stage.addEventListener('pointerdown',()=>{if(!T.t0)T.t0=Date.now();T.ms++;T.last='mouse';live()});
+stage.addEventListener('focusin',e=>{
+ const el=e.target;if(el===stage)return;
+ const {dom}=tabOrder(),idx=dom.indexOf(el);let warn='';
+ if(T.last==='key'&&T.prev>-1&&!T.shift&&idx<T.prev){T.back++;warn='focus jumped backwards';lg('Focus jumped backwards to "'+nm(el)+'"')}
+ if(T.last==='key'){const cs=getComputedStyle(el),ring=(cs.outlineStyle!=='none'&&parseFloat(cs.outlineWidth)>0)||cs.boxShadow!=='none';if(!ring){T.noRing++;warn=warn||'no visible focus indicator';lg('No visible focus indicator on "'+nm(el)+'"')}}
+ T.prev=idx;T.trail.push({n:T.trail.length+1,label:nm(el)||'(no name)',via:T.last||'script',warn});T.trail=T.trail.slice(-40);live();
+});
+stage.addEventListener('click',e=>{
+ if(e.target.closest('[data-dis]')){e.target.closest('.tip').remove();lg('Tip dismissed');draw()}
+});
+stage.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,m=$('#msg'),ok=f.elements.name.value.trim()&&f.elements.email.value.trim();
+ m.className=ok?'o':'e';
+ if(ok){m.textContent='Thanks! Your application was received.';T.done=Date.now();lg('Form submitted successfully')}
+ else{m.textContent='Please enter your name and email address.';T.errs++;if(!bad){lg('Form error shown and announced to screen readers')}else{T.silent++;lg('Form error shown only visually, screen readers are not told')}}
+ live();
+});
+function live(){
+ const tot=T.kb+T.ms,kp=tot?Math.round(T.kb/tot*100):0,el=T.done?((T.done-T.t0)/1e3).toFixed(1):sec();
+ $('#stats').innerHTML=[[kp+'%','keyboard use'],[T.tabs,'Tab presses'],[T.trail.length,'focus stops'],[T.back,'backward jumps'],[T.noRing,'missing focus rings'],[el+'s','time on task'],[T.errs,'form errors'],[T.silent,'unannounced errors']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+ $('#trail').innerHTML=T.trail.slice(-12).map(t=>`<li class="${t.warn?'w':''}">${t.n}. ${esc(t.label)} (${t.via})${t.warn?' ⚠ '+t.warn:''}</li>`).join('')||'<li>Press Tab inside the page under test to start.</li>';
+ $('#log').innerHTML=T.log.map(l=>`<li>${esc(l)}</li>`).join('')||'<li>No events yet.</li>';
+}
+
+/* ---------- controls ---------- */
+$('#prob').onchange=e=>{bad=e.target.checked;lg('Problems '+(bad?'shown':'fixed'));render();live()};
+$('#ord').onchange=draw;addEventListener('resize',draw);
+$('#run').onclick=()=>audit(true);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;const i=issues[+b.dataset.show];if(!i||!i.el.isConnected)return;i.el.scrollIntoView({block:'center',behavior:'smooth'});i.el.classList.remove('flash');void i.el.offsetWidth;i.el.classList.add('flash')});
+const tabs=$$('[role=tab]');
+function sel(n){tabs.forEach((t,i)=>{t.setAttribute('aria-selected',i===n);t.tabIndex=i===n?0:-1;$('#p'+i).hidden=i!==n});tabs[n].focus()}
+tabs.forEach((t,i)=>{t.onclick=()=>sel(i);t.onkeydown=e=>{const k={ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4,Home:0,End:3}[e.key];if(k!==undefined){e.preventDefault();sel(k)}}});
+const pb=$('#prefBtn');pb.onclick=()=>{const h=$('#prefs').hidden;$('#prefs').hidden=!h;pb.setAttribute('aria-expanded',h)};
+let P={theme:'system',size:100,lh:1.6,read:false,motion:false,cv:'none'};
+try{Object.assign(P,JSON.parse(localStorage.getItem('focustrail')||'{}'))}catch(e){}
+function apply(){
+ const h=document.documentElement,th=P.theme==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):P.theme;
+ h.dataset.theme=th;h.style.fontSize=P.size+'%';document.body.style.lineHeight=P.lh;h.dataset.font=P.read?'read':'';
+ h.dataset.motion=(P.motion||matchMedia('(prefers-reduced-motion: reduce)').matches)?'off':'';
+ stage.style.filter=P.cv==='none'?'':'url(#cv-'+P.cv+')';
+ $('#pTheme').value=P.theme;$('#pSize').value=P.size;$('#pLh').value=P.lh;$('#pRead').checked=P.read;$('#pMotion').checked=P.motion;$('#pCv').value=P.cv;$('#oSize').textContent=P.size+'%';$('#oLh').textContent=P.lh;
+ try{localStorage.setItem('focustrail',JSON.stringify(P))}catch(e){}draw();
+}
+[['pTheme','theme',v=>v],['pSize','size',Number],['pLh','lh',Number],['pCv','cv',v=>v]].forEach(([id,k,f])=>$('#'+id).oninput=e=>{P[k]=f(e.target.value);lg('Preference changed: '+k+' = '+P[k]);apply();live()});
+[['pRead','read'],['pMotion','motion']].forEach(([id,k])=>$('#'+id).onchange=e=>{P[k]=e.target.checked;lg('Preference changed: '+k+' = '+P[k]);apply();live()});
+
+/* contrast tool */
+function cc(){const a=$('#ha').value,b=$('#hb').value,ok=/^#[0-9a-f]{6}$/i;if(!ok.test(a)||!ok.test(b)){$('#cres').textContent='Enter colours as #RRGGBB';return}
+ const x=[1,3,5].map(i=>parseInt(a.substr(i,2),16)),y=[1,3,5].map(i=>parseInt(b.substr(i,2),16)),r=fl2(ratio(x,y));
+ $('#cprev').style.cssText=`background:${b};color:${a}`;$('#cr').textContent=r+':1';
+ const t=(l,p)=>`<div class="${r>=p?'ok':'no'}">${r>=p?'✓ Pass':'✗ Fail'}: ${l} (${p}:1)</div>`;
+ $('#cres').innerHTML=t('AA normal text',4.5)+t('AA large text',3)+t('AAA normal text',7)+t('UI components',3)}
+[['ca','ha'],['cb','hb']].forEach(([c,h])=>{$('#'+c).oninput=e=>{$('#'+h).value=e.target.value;cc()};$('#'+h).oninput=e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))$('#'+c).value=e.target.value;cc()}});
+
+/* report */
+const report=()=>{const ne=issues.filter(i=>i.sev==='error').length;return{app:'FocusTrail',generatedAt:new Date().toISOString(),problemsModeOn:bad,score:hist.length?hist[hist.length-1].score:null,errors:ne,warnings:issues.length-ne,
+ issues:issues.map(i=>({severity:i.sev,rule:i.rule,wcag:i.w,message:i.msg,element:i.el.tagName.toLowerCase()})),scoreHistory:hist,
+ tracking:{keyboardEvents:T.kb,mouseEvents:T.ms,tabPresses:T.tabs,backwardFocusJumps:T.back,missingFocusRings:T.noRing,formErrors:T.errs,unannouncedErrors:T.silent,focusTrail:T.trail},preferences:P,eventLog:T.log.slice().reverse()}};
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(report(),null,2)],{type:'application/json'}));a.download='focustrail-report.json';a.click();toast('Report downloaded')};
+$('#cpy').onclick=()=>{const r=report(),t=`FocusTrail: score ${r.score}/100, ${r.errors} errors, ${r.warnings} warnings, ${T.tabs} Tab presses, ${T.back} backward focus jumps, ${T.noRing} missing focus rings.`;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Summary copied'),()=>toast('Copy is not allowed here'))};
+$('#rst').onclick=()=>{T=fresh();render();live();toast('Tracking session reset')};
+
+apply();render();live();cc();
+})();
+</script>
+</body>
+</html>
